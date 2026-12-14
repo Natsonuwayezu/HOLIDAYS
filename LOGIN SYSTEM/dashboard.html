@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Ecole La Fontaine</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .dash {
+      max-width: 760px;
+      margin: 80px auto;
+      background: rgba(255, 255, 255, .75);
+      backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, .7);
+      border-radius: 24px;
+      padding: 56px 48px;
+      text-align: center;
+      box-shadow: 0 30px 60px -20px rgba(30, 41, 59, .25);
+      animation: fadeUp .8s var(--ease) both;
+    }
+
+    .dash h1 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 40px;
+      letter-spacing: -.02em;
+      margin-bottom: 10px;
+    }
+
+    .dash .badge {
+      display: inline-block;
+      padding: 8px 18px;
+      background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+      color: #4338ca;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .dash p {
+      color: var(--ink-soft);
+      margin-bottom: 32px;
+      font-size: 15px;
+    }
+
+    .logout {
+      padding: 14px 32px;
+      background: linear-gradient(135deg, #1e1b4b, #4338ca);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: .3s;
+      box-shadow: 0 10px 24px -8px rgba(67, 56, 202, .5);
+    }
+
+    .logout:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="aurora">
+    <div class="aurora-blob b1"></div>
+    <div class="aurora-blob b2"></div>
+    <div class="aurora-blob b3"></div>
+    <div class="aurora-blob b4"></div>
+  </div>
+  <canvas id="particles"></canvas>
+
+  <div class="dash">
+    <div class="badge" id="badge"></div>
+    <h1 id="welcome">Welcome</h1>
+    <p id="emailLine"></p>
+    <button class="logout" onclick="logout()">Sign Out</button>
+  </div>
+
+  <script>
+    const raw = sessionStorage.getItem('lf_user');
+    if (!raw) { window.location.href = 'index.html'; }
+    else {
+      const u = JSON.parse(raw);
+      document.getElementById('badge').textContent =
+        u.role === 'student' ? '🎓 Student Portal'
+          : u.role === 'teacher' ? '👨‍🏫 Faculty Portal'
+            : '🛡️ Admin Console';
+      document.getElementById('welcome').textContent =
+        `Welcome, ${u.role[0].toUpperCase() + u.role.slice(1)}.`;
+      document.getElementById('emailLine').textContent = u.email;
+    }
+    function logout() {
+      sessionStorage.removeItem('lf_user');
+      window.location.href = 'index.html';
+    }
+    // tiny particle canvas reuse
+    (function () {
+      const c = document.getElementById('particles'); if (!c) return;
+      const ctx = c.getContext('2d'); let dots = [];
+      function resize() {
+        c.width = innerWidth; c.height = innerHeight;
+        dots = Array.from({ length: 40 }, () => ({
+          x: Math.random() * c.width, y: Math.random() * c.height,
+          r: Math.random() * 1.6 + .3, vx: (Math.random() - .5) * .2,
+          vy: (Math.random() - .5) * .2, o: Math.random() * .4 + .1
+        }));
+      }
+      function loop() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        dots.forEach(d => {
+          d.x += d.vx; d.y += d.vy;
+          if (d.x < 0 || d.x > c.width) d.vx *= -1;
+          if (d.y < 0 || d.y > c.height) d.vy *= -1;
+          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7);
+          ctx.fillStyle = `rgba(99,102,241,${d.o})`; ctx.fill();
+        }); requestAnimationFrame(loop);
+      }
+      resize(); addEventListener('resize', resize); loop();
+    })();
+  </script>
+</body>
+
+</html>
